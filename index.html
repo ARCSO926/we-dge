@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<!-- saved from url=(0047)file:///C:/Users/zyron/Downloads/wedge_app.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedge — App Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="./index_files/css2" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F6FC;
+    --white:#FFFFFF;
+    --ink:#1A1D29;
+    --ink-soft:#6B7280;
+    --green:#3D63F0;
+    --green-deep:#2947C4;
+    --green-tint:#EAF0FE;
+    --gold:#DDA33E;
+    --gold-tint:#FBEED9;
+    --blue:#7EB6FF;
+    --blue-tint:#EAF4FF;
+    --line:#E4E7F0;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 10%, rgba(61,99,240,0.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(221,163,62,0.10), transparent 45%),
+      var(--bg);
+    min-height:100vh;
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; align-items:center; justify-content:center;
+    padding:20px 12px;
+    width:100%;
+    max-width:433px;
+    margin:0 auto;
+  }
+  h1,h2,h3,h4{font-family:'Fraunces',serif; margin:0;}
+
+  /* ---------- PHONE FRAME (iPhone 16: 393x852pt) ---------- */
+  .phone{
+    width:393px; max-width:100%; height:852px; max-height:94vh;
+    background:#1B1E1B; border-radius:52px; padding:14px;
+    box-shadow:0 50px 100px -20px rgba(18,26,18,.35), 0 0 0 1px rgba(0,0,0,.06);
+    position:relative;
+    animation:phoneIn .7s cubic-bezier(.22,.9,.32,1);
+  }
+  @keyframes phoneIn{from{opacity:0; transform:translateY(24px) scale(.98);} to{opacity:1; transform:translateY(0) scale(1);}}
+  .phone .notch{
+    position:absolute; top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:28px; background:#1B1E1B; border-radius:0 0 18px 18px; z-index:20;
+  }
+  .screen{
+    width:100%; height:100%; background:var(--white); border-radius:38px; overflow:hidden;
+    position:relative; display:flex; flex-direction:column;
+  }
+  .statusbar{
+    display:flex; justify-content:space-between; align-items:center; padding:16px 26px 6px;
+    font-size:14px; font-weight:600; flex-shrink:0; position:relative; z-index:10; background:var(--white);
+  }
+  .statusbar .icons{display:flex; gap:5px; align-items:center;}
+
+  .app-content{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;}
+  .app-content::-webkit-scrollbar{display:none;}
+
+  /* ---------- SCREENS ---------- */
+  .screen-panel{display:none; padding:6px 22px 26px; animation:panelIn .4s cubic-bezier(.22,.9,.32,1);}
+  .screen-panel.active{display:block;}
+  @keyframes panelIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .app-header{display:flex; align-items:center; justify-content:space-between; padding:8px 0 18px;}
+  .brand{display:flex; align-items:center; gap:8px; font-family:'Fraunces',serif; font-weight:600; font-size:18px;}
+  .brand .mark{width:26px; height:26px; border-radius:8px; background:var(--green); display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .brand .mark svg{width:14px; height:14px;}
+
+  /* SCAN */
+  .scan-box{
+    border:1.5px dashed var(--line); border-radius:16px; background:var(--bg);
+    padding:26px 18px; text-align:center; position:relative; overflow:hidden;
+    min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .receipt-icon{width:56px; height:56px; color:var(--green); margin-bottom:12px; animation:floaty 3.2s ease-in-out infinite;}
+  @keyframes floaty{0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);}}
+  .scan-line{position:absolute; left:6%; right:6%; height:2px; background:linear-gradient(90deg, transparent, var(--gold), transparent); top:20%; opacity:0; box-shadow:0 0 10px 1px rgba(221,163,62,.6);}
+  .scan-line.run{animation:scanmove 1.1s ease-in-out;}
+  @keyframes scanmove{0%{opacity:0; top:14%;} 10%{opacity:1;} 90%{opacity:1;} 100%{opacity:0; top:86%;}}
+  .scan-prompt{font-size:13px; color:var(--ink-soft); max-width:230px;}
+
+  .receipt-result{display:none; width:100%; text-align:left;}
+  .receipt-result.show{display:block; animation:panelIn .4s ease;}
+  .receipt-result .merchant{font-family:'Fraunces',serif; font-size:17px; font-weight:600;}
+  .receipt-result .loc{color:var(--ink-soft); font-size:11.5px; margin-bottom:10px;}
+  .line-item{display:flex; justify-content:space-between; font-size:13px; padding:5px 0; border-bottom:1px dotted var(--line); font-family:'IBM Plex Mono',monospace; opacity:0; animation:lineIn .4s ease forwards;}
+  .line-item.total{border-bottom:none; border-top:1.5px solid var(--ink); margin-top:5px; padding-top:8px; font-weight:600; font-size:14.5px;}
+  @keyframes lineIn{from{opacity:0; transform:translateX(-8px);} to{opacity:1; transform:translateX(0);}}
+
+  .btn{font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px; border:none; border-radius:12px; padding:13px 20px; cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:transform .15s ease, background .2s ease, box-shadow .2s ease; width:100%; justify-content:center;}
+  .btn:active{transform:scale(.96);}
+  .btn-primary{background:var(--green); color:#fff;}
+  .btn-primary:hover{background:var(--green-deep);}
+  .btn-ghost{background:var(--white); color:var(--ink); border:1px solid var(--line);}
+  .btn:disabled{opacity:.55;}
+  .btn-row{display:flex; gap:10px; margin-top:14px;}
+
+  .side-note{background:var(--green-tint); border-radius:14px; padding:16px; font-size:12.5px; color:var(--green-deep); line-height:1.55; margin-top:14px;}
+  .side-note b{display:block; font-family:'Fraunces',serif; font-size:13.5px; margin-bottom:4px; color:var(--ink);}
+
+  /* SPLIT */
+  .field-row{display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap;}
+  select{font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:8px 10px; border-radius:9px; border:1px solid var(--line); background:var(--white); color:var(--ink);}
+  .amount-display{font-family:'Fraunces',serif; font-weight:600; font-size:30px; color:var(--green-deep);}
+
+  .mode-toggle{display:inline-flex; background:var(--bg); border-radius:999px; padding:3px; border:1px solid var(--line); margin-bottom:14px;}
+  .mode-toggle button{border:none; background:transparent; padding:7px 14px; border-radius:999px; font-size:12px; font-weight:600; color:var(--ink-soft); cursor:pointer; transition:background .2s ease;}
+  .mode-toggle button.active{background:var(--white); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.06);}
+
+  .person-row{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); animation:lineIn .4s ease forwards;}
+  .person-row:last-child{border-bottom:none;}
+  .avatar{width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:600; font-size:12.5px; color:#fff; flex-shrink:0;}
+  .p-name{font-weight:600; font-size:13px; flex:1;}
+  .p-slider{flex:1.6;}
+  input[type=range]{-webkit-appearance:none; width:100%; height:4px; border-radius:99px; background:var(--bg); outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:15px; height:15px; border-radius:50%; background:var(--green); cursor:pointer; border:3px solid #fff; box-shadow:0 0 0 1px var(--line);}
+  .p-amount{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:12.5px; width:88px; text-align:right;}
+
+  /* ANALYTICS */
+  .card{background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px;}
+  .segmented{display:flex; background:var(--bg); border-radius:11px; padding:4px; margin-bottom:14px;}
+  .segmented button{flex:1; border:none; background:transparent; padding:8px; border-radius:8px; font-size:12px; font-weight:600; color:var(--ink-soft); cursor:pointer; transition:background .2s ease, color .2s ease;}
+  .segmented button.active{background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.06);}
+
+  .donut-wrap{display:flex; justify-content:center; margin:6px 0 16px; position:relative;}
+  .donut-center{position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center;}
+  .donut-center .v{font-family:'Fraunces',serif; font-weight:600; font-size:19px;}
+  .donut-center .l{font-size:10px; color:var(--ink-soft);}
+  .legend-row{display:flex; align-items:center; gap:9px; padding:8px 0; border-bottom:1px solid var(--line);}
+  .legend-row:last-child{border-bottom:none;}
+  .swatch{width:10px; height:10px; border-radius:3px; flex-shrink:0;}
+  .legend-name{flex:1; font-size:12.5px; font-weight:600;}
+  .legend-amt{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); margin-right:8px;}
+  .legend-pct{font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; color:var(--ink); width:36px; text-align:right;}
+
+  .stat-row{display:flex; gap:10px;}
+  .stat-mini{flex:1; background:var(--bg); border-radius:12px; padding:12px; text-align:center;}
+  .stat-mini .v{font-family:'Fraunces',serif; font-weight:600; font-size:18px;}
+  .stat-mini .l{font-size:10.5px; color:var(--ink-soft); margin-top:2px;}
+
+  /* SETTLE */
+  .settle-row{display:flex; align-items:center; gap:10px; background:var(--white); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:10px; transition:transform .2s ease; animation:lineIn .4s ease forwards;}
+  .settle-row:active{transform:scale(.98);}
+  .settle-info{flex:1;}
+  .settle-info .who{font-weight:600; font-size:13.5px;}
+  .settle-info .owes{font-size:11px; color:var(--ink-soft); margin-top:1px;}
+  .settle-amt{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13.5px; margin-right:4px;}
+  .pay-btn{font-family:'Inter',sans-serif; font-weight:600; font-size:11.5px; padding:8px 13px; border-radius:9px; border:none; cursor:pointer; background:var(--green); color:#fff; white-space:nowrap; transition:background .2s ease, transform .15s ease;}
+  .pay-btn.paid{background:var(--green-tint); color:var(--green-deep); cursor:default;}
+  .pay-btn:not(.paid):active{transform:scale(.92);}
+
+  /* ---------- BOTTOM TAB BAR ---------- */
+  .tabbar{
+    display:flex; justify-content:space-around; align-items:center; padding:10px 6px calc(env(safe-area-inset-bottom, 10px) + 8px);
+    background:rgba(255,255,255,0.92); backdrop-filter:blur(10px); border-top:1px solid var(--line);
+    flex-shrink:0; position:relative; z-index:10;
+  }
+  .tab-item{display:flex; flex-direction:column; align-items:center; gap:4px; background:none; border:none; cursor:pointer; padding:6px 12px; color:var(--ink-soft); transition:color .2s ease, transform .15s ease;}
+  .tab-item:active{transform:scale(.9);}
+  .tab-item svg{width:21px; height:21px;}
+  .tab-item.active{color:var(--green);}
+  .tab-item span{font-size:10px; font-weight:600;}
+  .tab-dot{width:4px; height:4px; border-radius:50%; background:var(--green); margin-top:1px; opacity:0; transition:opacity .2s ease;}
+  .tab-item.active .tab-dot{opacity:1;}
+
+  .caption{text-align:center; color:var(--ink-soft); font-size:13px; margin-top:22px; max-width:393px;}
+
+  /* ---------- APP TOP BAR (back / step / progress) ---------- */
+  .app-topbar{padding:6px 22px 10px; flex-shrink:0; position:relative; z-index:5; background:var(--white);}
+  .topbar-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .icon-btn{width:34px; height:34px; border-radius:11px; background:var(--bg); border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink); transition:transform .15s ease, background .2s ease;}
+  .icon-btn:active{transform:scale(.9);}
+  .icon-btn svg{width:16px; height:16px;}
+  .step-pill{font-size:12px; font-weight:700; color:var(--green-deep); background:var(--green-tint); padding:6px 14px; border-radius:999px;}
+  .progress-track{height:3px; background:var(--line); border-radius:99px; overflow:hidden;}
+  .progress-fill{height:100%; width:25%; background:linear-gradient(90deg, var(--blue), var(--green)); border-radius:99px; transition:width .4s cubic-bezier(.22,.9,.32,1);}
+
+  /* ---------- LANDING PAGE ---------- */
+  .btn-pill{border-radius:999px !important; padding:9px 16px !important; font-size:12.5px !important;}
+  .pill{display:inline-flex; align-items:center; gap:7px; background:var(--green-tint); color:var(--green-deep); font-size:11px; font-weight:700; padding:6px 12px; border-radius:999px; margin-bottom:16px;}
+  .pill::before{content:''; width:5px; height:5px; border-radius:50%; background:var(--green); animation:pulseDot 1.8s ease-in-out infinite;}
+  @keyframes pulseDot{0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.4; transform:scale(1.4);}}
+  h1.headline{font-size:29px; font-weight:700; line-height:1.15; letter-spacing:-.01em; margin:0 0 10px;}
+  h1.headline .grad{color:var(--green);}
+  p.lede{font-size:14px; color:var(--ink-soft); line-height:1.55; margin:0 0 6px; max-width:320px;}
+
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .6s cubic-bezier(.22,.9,.32,1), transform .6s cubic-bezier(.22,.9,.32,1);}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  .mock-preview{background:var(--bg); border-radius:18px; padding:16px; margin:22px 0 30px;}
+  .mock-head{display:flex; align-items:center; gap:8px; font-family:'Fraunces',serif; font-weight:600; font-size:14px; margin-bottom:10px;}
+  .mock-card{background:var(--white); border-radius:12px; padding:14px; margin-bottom:12px;}
+  .mock-progress{height:5px; background:var(--line); border-radius:99px; overflow:hidden; margin-bottom:8px;}
+  .mock-progress-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--blue), var(--green)); border-radius:99px;}
+  .mock-status{font-size:11.5px; color:var(--green-deep); font-weight:600; margin-bottom:8px;}
+  .mock-badge{display:inline-flex; align-items:center; gap:5px; background:#DFF6E7; color:#1B8A4C; font-size:11.5px; font-weight:700; padding:6px 12px; border-radius:999px;}
+
+  .section-head{margin:8px 0 16px;}
+  .section-head .k{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--green); letter-spacing:.1em; font-weight:600;}
+  .h2sm{font-size:21px; font-weight:700; margin:6px 0 0; line-height:1.25;}
+
+  .step-card{display:flex; gap:14px; align-items:flex-start; background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px;}
+  .step-card .step-num{width:36px; height:36px; border-radius:11px; background:var(--green); color:#fff; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-weight:700; font-size:13px; flex-shrink:0;}
+  .step-info h4{font-size:14.5px; margin-bottom:4px;}
+  .step-info p{font-size:12.5px; color:var(--ink-soft); margin:0; line-height:1.5;}
+
+  .feat-card{display:flex; gap:14px; align-items:flex-start; background:var(--white); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:12px; transition:transform .2s ease, box-shadow .2s ease;}
+  .feat-card:active{transform:scale(.98);}
+  .feat-icon{width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+  .feat-icon svg{width:19px; height:19px;}
+  .feat-info h4{font-size:14px; margin-bottom:4px;}
+  .feat-info p{font-size:12px; color:var(--ink-soft); margin:0; line-height:1.5;}
+
+  .cta-band{margin:26px 0 20px; border-radius:18px; background:linear-gradient(135deg, var(--green-deep), var(--green)); padding:26px 20px; text-align:center; color:#fff;}
+  .cta-band h2{font-size:19px; margin-bottom:6px;}
+  .cta-band p{font-size:12.5px; opacity:.9; margin:0 0 16px;}
+  .cta-band .btn{width:auto; padding:12px 20px;}
+
+  .landing-footer{text-align:center; font-size:11.5px; color:var(--ink-soft); line-height:1.6; padding:0 10px 10px;}
+</style>
+</head>
+<body>
+
+<div>
+<div class="phone">
+  <div class="notch"></div>
+  <div class="screen">
+    <div class="statusbar">
+      <span>9:41</span>
+      <div class="icons">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="6" width="3" height="5" rx="0.5" fill="#1A1D29"></rect><rect x="4.3" y="4" width="3" height="7" rx="0.5" fill="#1A1D29"></rect><rect x="8.6" y="2" width="3" height="9" rx="0.5" fill="#1A1D29"></rect><rect x="12.9" y="0" width="3" height="11" rx="0.5" fill="#1A1D29"></rect></svg>
+        <svg width="15" height="11" viewBox="0 0 24 17" fill="none"><path d="M12 3C7 3 3 6 1 8.5l2 2c2-2.3 5.3-4.5 9-4.5s7 2.2 9 4.5l2-2C21 6 17 3 12 3z" fill="#1A1D29"></path><circle cx="12" cy="14" r="1.6" fill="#1A1D29"></circle></svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="2.5" stroke="#1A1D29"></rect><rect x="2" y="2" width="16" height="8" rx="1.2" fill="#1A1D29"></rect><rect x="21.5" y="3.5" width="1.6" height="5" rx="0.8" fill="#1A1D29"></rect></svg>
+      </div>
+    </div>
+
+    <div class="app-topbar" id="appTopbar" style="display:none;">
+      <div class="topbar-row">
+        <button class="icon-btn" id="backBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        </button>
+        <span class="step-pill" id="stepPill">Step 1/4</span>
+        <button class="icon-btn" id="menuBtn">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="5" cy="12" r="1.6" fill="currentColor"></circle><circle cx="12" cy="12" r="1.6" fill="currentColor"></circle><circle cx="19" cy="12" r="1.6" fill="currentColor"></circle></svg>
+        </button>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="app-content">
+
+      <!-- LANDING -->
+      <div class="screen-panel active" id="panel-landing">
+        <div class="app-header">
+          <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg></span> Wedge</div>
+          <button class="btn btn-ghost btn-pill" id="openAppBtn" style="width:auto;">Open app →</button>
+        </div>
+
+        <span class="pill">PROTOTYPE · ONE CLEAN FLOW</span>
+        <h1 class="headline">Stop calculating.<br><span class="grad">Start traveling.</span></h1>
+        <p class="lede">Scan a receipt, split it any way, and settle up — all before the bill leaves the table.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="tryFlowBtn">▶ Try the flow</button>
+        </div>
+        <button class="btn btn-ghost" id="seeFeaturesBtn" style="margin-top:10px;">See features</button>
+
+        <div class="mock-preview reveal in">
+          <div class="mock-head"><span class="mark" style="width:20px;height:20px;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg></span> Wedge <span style="margin-left:auto; font-size:11px; color:var(--ink-soft); font-weight:400;">Rome</span></div>
+          <div class="mock-card">
+            <div class="merchant" style="font-size:15px;">Trattoria Bella</div>
+            <div class="loc" style="font-size:10.5px;">Via dei Coronari · Table 4</div>
+            <div class="line-item" style="font-size:12px;"><span>Margherita Pizza</span><span>₹1,164</span></div>
+            <div class="line-item" style="font-size:12px;"><span>Tagliatelle al Ragù</span><span>₹1,373</span></div>
+            <div class="line-item total" style="font-size:13px;"><span>Total</span><span>₹10,683</span></div>
+          </div>
+          <div class="mock-progress"><div class="mock-progress-fill" style="transition: width 1.4s cubic-bezier(0.22, 0.9, 0.32, 1); width: 72%;"></div></div>
+          <div class="mock-status">Parsing receipt…</div>
+          <div class="mock-badge">✓ Split ready</div>
+        </div>
+
+        <div class="section-head reveal in">
+          <span class="k">HOW IT WORKS</span>
+          <h2 class="h2sm">Four steps, one trip's worth of bills</h2>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">01</div>
+          <div class="step-info"><h4>Scan the bill</h4><p>Photograph the receipt. Wedge reads totals &amp; items.</p></div>
+        </div>
+        <div class="step-card reveal" style="transition-delay:.05s">
+          <div class="step-num">02</div>
+          <div class="step-info"><h4>Choose a split</h4><p>Equal by default, or drag sliders for exact shares.</p></div>
+        </div>
+        <div class="step-card reveal" style="transition-delay:.1s">
+          <div class="step-num">03</div>
+          <div class="step-info"><h4>Track spend</h4><p>Live category dashboard for the whole trip.</p></div>
+        </div>
+        <div class="step-card reveal" style="transition-delay:.15s">
+          <div class="step-num">04</div>
+          <div class="step-info"><h4>Settle up</h4><p>One tap over UPI or PayPal. No awkward reminders.</p></div>
+        </div>
+
+        <div class="section-head reveal" id="featuresAnchor" style="margin-top:24px;">
+          <span class="k">WHY WEDGE</span>
+          <h2 class="h2sm">Built for the trip, not just the bill</h2>
+        </div>
+        <div class="feat-card reveal">
+          <div class="feat-icon" style="background:var(--green-tint);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8"><path d="M6 2h12v19l-3-2-3 2-3-2-3 2V2z"></path><path d="M8 7h8M8 10.5h8"></path></svg></div>
+          <div class="feat-info"><h4>AI receipt scan</h4><p>Snap a photo &amp; get structured line items.</p></div>
+        </div>
+        <div class="feat-card reveal" style="transition-delay:.05s">
+          <div class="feat-icon" style="background:var(--blue-tint);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M8 10c.5-1.4 1.8-2 3.5-2 2.2 0 3.5 1.1 3.5 2.4 0 2.6-4 2-4 4.6"></path></svg></div>
+          <div class="feat-info"><h4>Multi-currency</h4><p>Convert bills live so everyone sees home value.</p></div>
+        </div>
+        <div class="feat-card reveal" style="transition-delay:.1s">
+          <div class="feat-icon" style="background:var(--gold-tint);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8"><path d="M5 6h14M5 12h9M5 18h6"></path><circle cx="18" cy="12" r="1.6" fill="var(--gold)" stroke="none"></circle></svg></div>
+          <div class="feat-info"><h4>Custom splits</h4><p>Drag sliders so nobody overpays.</p></div>
+        </div>
+        <div class="feat-card reveal" style="transition-delay:.15s">
+          <div class="feat-icon" style="background:var(--green-tint);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8"><path d="M4 19V10M11 19V5M18 19v-7"></path></svg></div>
+          <div class="feat-info"><h4>Spend analytics</h4><p>See exactly where the group's money went.</p></div>
+        </div>
+        <div class="feat-card reveal" style="transition-delay:.2s">
+          <div class="feat-icon" style="background:var(--blue-tint);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg></div>
+          <div class="feat-info"><h4>One-tap settle</h4><p>Pay or request without leaving the app.</p></div>
+        </div>
+        <div class="feat-card reveal" style="transition-delay:.25s">
+          <div class="feat-icon" style="background:var(--gold-tint);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"></path></svg></div>
+          <div class="feat-info"><h4>Built for groups</h4><p>Roommates or a five-city trip — same ledger.</p></div>
+        </div>
+
+        <div class="cta-band reveal">
+          <h2>Ready to split smarter?</h2>
+          <p>Jump straight into the interactive flow.</p>
+          <button class="btn" style="background:#fff; color:var(--green-deep);" id="launchAppBtn">🚀 Launch the app</button>
+        </div>
+
+        <p class="landing-footer">Wedge — for travelers and roommates who'd rather split the fun, not the stress.</p>
+      </div>
+
+      <!-- SCAN -->
+      <div class="screen-panel" id="panel-scan">
+        <div class="app-header">
+          <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg></span> Wedge</div>
+          <span style="font-size:12px; color:var(--ink-soft);">Rome</span>
+        </div>
+        <div class="scan-box" id="scanBox">
+          <div class="scan-line" id="scanLine"></div>
+          <svg class="receipt-icon" id="receiptIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2h12v19l-3-2-3 2-3-2-3 2V2z" stroke-linejoin="round"></path>
+            <path d="M8 7h8M8 10.5h8M8 14h5" stroke-linecap="round"></path>
+          </svg>
+          <div class="scan-prompt" id="scanPrompt">No bill scanned yet. Tap below to simulate a camera capture.</div>
+
+          <div class="receipt-result" id="receiptResult">
+            <div class="merchant">Trattoria Bella</div>
+            <div class="loc">Via dei Coronari, Rome — Table 4</div>
+            <div class="line-item" style="animation-delay:.05s"><span>Margherita Pizza</span><span>₹1,164</span></div>
+            <div class="line-item" style="animation-delay:.15s"><span>Tagliatelle al Ragù</span><span>₹1,373</span></div>
+            <div class="line-item" style="animation-delay:.25s"><span>House Red, 1 bottle</span><span>₹1,830</span></div>
+            <div class="line-item" style="animation-delay:.35s"><span>Tiramisù ×2</span><span>₹998</span></div>
+            <div class="line-item total" style="animation-delay:.45s"><span>Total</span><span>₹10,683</span></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="scanBtn">📷 Simulate scan</button>
+        </div>
+        <button class="btn btn-ghost" id="scanResetBtn" style="display:none; margin-top:10px;">Scan another</button>
+
+        <div class="side-note">
+          <b>Why it's the "wow" moment</b>
+          Raw paper becomes structured data in under two seconds — simulated here so the flow demos reliably.
+        </div>
+      </div>
+
+      <!-- SPLIT -->
+      <div class="screen-panel" id="panel-split">
+        <div class="app-header"><h2 style="font-size:19px;">Split</h2></div>
+        <div class="field-row">
+          <div>
+            <div style="font-size:11px; color:var(--ink-soft); margin-bottom:5px;">Bill converted to</div>
+            <select id="currencySelect" class="currency-select"><option value="INR" selected="">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select>
+          </div>
+          <div style="margin-left:auto;">
+            <div class="amount-display"><span id="symOut">₹</span><span id="amtOut">10,683</span></div>
+          </div>
+        </div>
+        <div class="mode-toggle">
+          <button class="active" id="modeEqual">Equal split</button>
+          <button id="modeCustom">Custom split</button>
+        </div>
+        <div id="peopleList"><div class="person-row" style="animation-delay: 0s;">
+        <div class="avatar" style="background:#3D63F0">P</div>
+        <div class="p-name">Parth</div>
+        
+        <div class="p-amount">₹3,561</div>
+      </div><div class="person-row" style="animation-delay: 0.06s;">
+        <div class="avatar" style="background:#DDA33E">K</div>
+        <div class="p-name">Krupali</div>
+        
+        <div class="p-amount">₹3,561</div>
+      </div><div class="person-row" style="animation-delay: 0.12s;">
+        <div class="avatar" style="background:#5B8AA6">A</div>
+        <div class="p-name">Archit</div>
+        
+        <div class="p-amount">₹3,561</div>
+      </div></div>
+        <button class="btn btn-primary" id="toAnalyticsBtn" style="margin-top:14px;" data-goto="analytics">📊 See spending analytics</button>
+        <div class="side-note">
+          <b>Live conversion</b>
+          Rates are illustrative (INR base). 1 USD ≈ ₹83.2 · 1 EUR ≈ ₹90.4 · 1 GBP ≈ ₹105.3
+        </div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div class="screen-panel" id="panel-analytics">
+        <div class="app-header"><h2 style="font-size:19px;">Analytics</h2></div>
+        <div class="field-row" style="margin-bottom:10px;">
+          <div style="font-size:11px; color:var(--ink-soft);">Showing totals in</div>
+          <select id="currencySelect2" class="currency-select"><option value="INR" selected="">INR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select>
+        </div>
+        <div class="card">
+          <div class="donut-wrap">
+            <svg id="pieChart" width="168" height="168" viewBox="0 0 168 168"><circle cx="84" cy="84" r="68" fill="none" stroke="#E9EDF7" stroke-width="22"></circle><circle cx="84" cy="84" r="68" fill="none" stroke="#3D63F0" stroke-width="22" stroke-dasharray="179.447772373049 427.2566008882119" data-target="179.447772373049 427.2566008882119" stroke-dashoffset="0" transform="rotate(-90 84 84)" style="transition:stroke-dasharray 1s cubic-bezier(.22,.9,.32,1);"></circle><circle cx="84" cy="84" r="68" fill="none" stroke="#DDA33E" stroke-width="22" stroke-dasharray="132.44954627534568 427.2566008882119" data-target="132.44954627534568 427.2566008882119" stroke-dashoffset="-179.447772373049" transform="rotate(-90 84 84)" style="transition:stroke-dasharray 1s cubic-bezier(.22,.9,.32,1);"></circle><circle cx="84" cy="84" r="68" fill="none" stroke="#5B8AA6" stroke-width="22" stroke-dasharray="76.90618815987814 427.2566008882119" data-target="76.90618815987814 427.2566008882119" stroke-dashoffset="-311.8973186483947" transform="rotate(-90 84 84)" style="transition:stroke-dasharray 1s cubic-bezier(.22,.9,.32,1);"></circle><circle cx="84" cy="84" r="68" fill="none" stroke="#C97B63" stroke-width="22" stroke-dasharray="38.45309407993907 427.2566008882119" data-target="38.45309407993907 427.2566008882119" stroke-dashoffset="-388.80350680827286" transform="rotate(-90 84 84)" style="transition:stroke-dasharray 1s cubic-bezier(.22,.9,.32,1);"></circle></svg>
+            <div class="donut-center"><div class="v" id="donutTotal">₹34,226</div><div class="l">this trip</div></div>
+          </div>
+          <div id="legendList"><div class="legend-row">
+        <div class="swatch" style="background:#3D63F0"></div>
+        <div class="legend-name">Food &amp; Dining</div>
+        <div class="legend-amt">₹14,375</div>
+        <div class="legend-pct">42%</div>
+      </div><div class="legend-row">
+        <div class="swatch" style="background:#DDA33E"></div>
+        <div class="legend-name">Stays</div>
+        <div class="legend-amt">₹10,610</div>
+        <div class="legend-pct">31%</div>
+      </div><div class="legend-row">
+        <div class="swatch" style="background:#5B8AA6"></div>
+        <div class="legend-name">Transport</div>
+        <div class="legend-amt">₹6,161</div>
+        <div class="legend-pct">18%</div>
+      </div><div class="legend-row">
+        <div class="swatch" style="background:#C97B63"></div>
+        <div class="legend-name">Other</div>
+        <div class="legend-amt">₹3,080</div>
+        <div class="legend-pct">9%</div>
+      </div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-mini"><div class="v">7</div><div class="l">Expenses</div></div>
+          <div class="stat-mini"><div class="v">3</div><div class="l">Group size</div></div>
+          <div class="stat-mini"><div class="v">4</div><div class="l">Currencies</div></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:14px;" data-goto="settle">→ Settle balances</button>
+      </div>
+
+      <!-- SETTLE -->
+      <div class="screen-panel" id="panel-settle">
+        <div class="app-header"><h2 style="font-size:19px;">Settle</h2></div>
+        <div id="settleList"><div class="settle-row" style="animation-delay: 0s;">
+        <div class="avatar" style="background:#DDA33E">K</div>
+        <div class="settle-info"><div class="who">Krupali</div><div class="owes">Trattoria Bella · Rome</div></div>
+        <div class="settle-amt">₹3,561</div>
+        <button class="pay-btn">Settle</button>
+      </div><div class="settle-row" style="animation-delay: 0.08s;">
+        <div class="avatar" style="background:#5B8AA6">A</div>
+        <div class="settle-info"><div class="who">Archit</div><div class="owes">Trattoria Bella · Rome</div></div>
+        <div class="settle-amt">₹3,561</div>
+        <button class="pay-btn">Settle</button>
+      </div></div>
+        <div class="side-note">
+          Settlement redirects to UPI or PayPal in production. Here, "Settle" marks the balance as paid instantly for demo purposes.
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tabbar" style="display:none;">
+      <button class="tab-item active" data-tab="scan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h3l1.5-2h7L17 7h3v12H4z"></path><circle cx="12" cy="13" r="3.2"></circle></svg>
+        <span>Scan</span><div class="tab-dot"></div>
+      </button>
+      <button class="tab-item" data-tab="split">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"></path></svg>
+        <span>Split</span><div class="tab-dot"></div>
+      </button>
+      <button class="tab-item" data-tab="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V10M11 19V5M18 19v-7"></path></svg>
+        <span>Analytics</span><div class="tab-dot"></div>
+      </button>
+      <button class="tab-item" data-tab="settle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 6L9 17l-5-5"></path><path d="M20 12L11 21l-3-3" opacity="0"></path></svg>
+        <span>Settle</span><div class="tab-dot"></div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<p class="caption">Wedge — mobile app prototype. Tap the tabs below to move between Scan, Split, Analytics, and Settle.</p>
+</div>
+
+<script>
+  // ---------- LANDING <-> APP MODE ----------
+  const tabItems = document.querySelectorAll('.tab-item');
+  const panels = document.querySelectorAll('.screen-panel');
+  const appContent = document.querySelector('.app-content');
+  const tabbar = document.querySelector('.tabbar');
+  const appTopbar = document.getElementById('appTopbar');
+  const stepPill = document.getElementById('stepPill');
+  const progressFill = document.getElementById('progressFill');
+  const stepsOrder = ['scan','split','analytics','settle'];
+
+  function showPanel(id){
+    panels.forEach(p=>p.classList.toggle('active', p.id===id));
+    appContent.scrollTop = 0;
+  }
+
+  function goToLanding(){
+    tabbar.style.display = 'none';
+    appTopbar.style.display = 'none';
+    showPanel('panel-landing');
+  }
+
+  function goToTab(name){
+    tabbar.style.display = 'flex';
+    appTopbar.style.display = 'block';
+    tabItems.forEach(t=>t.classList.toggle('active', t.dataset.tab===name));
+    showPanel('panel-'+name);
+    const idx = stepsOrder.indexOf(name);
+    stepPill.textContent = `Step ${idx+1}/4`;
+    progressFill.style.width = ((idx+1)/4*100)+'%';
+    if(name==='analytics') renderChart();
+    if(name==='settle') renderSettle();
+  }
+
+  tabItems.forEach(btn=>btn.addEventListener('click', ()=>goToTab(btn.dataset.tab)));
+  document.querySelectorAll('[data-goto]').forEach(el=>{
+    el.addEventListener('click', ()=> goToTab(el.dataset.goto));
+  });
+
+  document.getElementById('openAppBtn').addEventListener('click', ()=>goToTab('scan'));
+  document.getElementById('tryFlowBtn').addEventListener('click', ()=>goToTab('scan'));
+  document.getElementById('launchAppBtn').addEventListener('click', ()=>goToTab('scan'));
+  document.getElementById('seeFeaturesBtn').addEventListener('click', ()=>{
+    document.getElementById('featuresAnchor').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  document.getElementById('backBtn').addEventListener('click', ()=>{
+    const current = document.querySelector('.screen-panel.active').id.replace('panel-','');
+    const idx = stepsOrder.indexOf(current);
+    if(idx <= 0) goToLanding();
+    else goToTab(stepsOrder[idx-1]);
+  });
+  document.getElementById('menuBtn').addEventListener('click', ()=>{});
+
+  // ---------- LANDING SCROLL REVEAL ----------
+  const revealEls = document.querySelectorAll('.reveal');
+  const landingIO = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); landingIO.unobserve(e.target); }
+    });
+  }, {root:appContent, threshold:0.15});
+  revealEls.forEach(el=>landingIO.observe(el));
+
+  // animate the mock progress bar once the preview scrolls into view
+  const mockFill = document.querySelector('.mock-progress-fill');
+  const mockIO = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ mockFill.style.transition='width 1.4s cubic-bezier(.22,.9,.32,1)'; mockFill.style.width='72%'; mockIO.unobserve(e.target); }
+    });
+  }, {root:appContent, threshold:0.3});
+  if(mockFill) mockIO.observe(document.querySelector('.mock-preview'));
+
+  // ---------- SCAN ----------
+  const scanBtn = document.getElementById('scanBtn');
+  const scanResetBtn = document.getElementById('scanResetBtn');
+  const scanLine = document.getElementById('scanLine');
+  const receiptIcon = document.getElementById('receiptIcon');
+  const scanPrompt = document.getElementById('scanPrompt');
+  const receiptResult = document.getElementById('receiptResult');
+
+  scanBtn.addEventListener('click', ()=>{
+    scanBtn.disabled = true;
+    scanBtn.textContent = 'Scanning…';
+    scanLine.classList.add('run');
+    setTimeout(()=>{
+      receiptIcon.style.display = 'none';
+      scanPrompt.style.display = 'none';
+      receiptResult.classList.add('show');
+      scanBtn.parentElement.style.display = 'none';
+      scanResetBtn.style.display = 'block';
+    }, 1100);
+  });
+  scanResetBtn.addEventListener('click', ()=>{
+    receiptResult.classList.remove('show');
+    receiptIcon.style.display = 'block';
+    scanPrompt.style.display = 'block';
+    scanBtn.parentElement.style.display = 'flex';
+    scanBtn.disabled = false;
+    scanBtn.textContent = '📷 Simulate scan';
+    scanResetBtn.style.display = 'none';
+  });
+
+  // ---------- SHARED CURRENCY STATE (base = INR) ----------
+  const RATES = { INR:1, USD:1/83.2, EUR:1/90.4, GBP:1/105.3 };
+  const SYM = { INR:'₹', USD:'$', EUR:'€', GBP:'£' };
+  const CUR_LABELS = { INR:'INR', USD:'USD', EUR:'EUR', GBP:'GBP' };
+  let currentCurrency = 'INR';
+  const BILL_INR = 10683;
+
+  function fmt(amount, cur){
+    const decimals = cur==='INR' ? 0 : 2;
+    return Number(amount).toLocaleString('en-IN', {minimumFractionDigits:decimals, maximumFractionDigits:decimals});
+  }
+
+  function buildCurrencySelects(){
+    ['currencySelect','currencySelect2'].forEach(id=>{
+      const sel = document.getElementById(id);
+      sel.innerHTML = Object.keys(CUR_LABELS).map(c=>`<option value="${c}" ${c===currentCurrency?'selected':''}>${CUR_LABELS[c]}</option>`).join('');
+    });
+  }
+  buildCurrencySelects();
+
+  function syncCurrency(newCur){
+    currentCurrency = newCur;
+    document.getElementById('currencySelect').value = currentCurrency;
+    document.getElementById('currencySelect2').value = currentCurrency;
+    renderPeople();
+    renderChart();
+    renderSettle();
+  }
+  document.getElementById('currencySelect').addEventListener('change', e=>syncCurrency(e.target.value));
+  document.getElementById('currencySelect2').addEventListener('change', e=>syncCurrency(e.target.value));
+
+  function animateNumber(el, from, to, cur, prefix='', duration=650){
+    const start = performance.now();
+    function tick(now){
+      const p = Math.min(1, (now-start)/duration);
+      const eased = 1 - Math.pow(1-p, 3);
+      const val = from + (to-from)*eased;
+      el.textContent = prefix + fmt(val, cur);
+      if(p<1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ---------- SPLIT ----------
+  const people = [
+    {name:'Parth', color:'#3D63F0', pct:34},
+    {name:'Krupali', color:'#DDA33E', pct:33},
+    {name:'Archit', color:'#5B8AA6', pct:33},
+  ];
+  let splitMode = 'equal';
+  let prevTotalDisplay = 0;
+  function initials(n){return n.slice(0,1).toUpperCase();}
+
+  function renderPeople(){
+    const list = document.getElementById('peopleList');
+    const total = BILL_INR * RATES[currentCurrency];
+    list.innerHTML = '';
+    people.forEach((p, i)=>{
+      const pct = splitMode==='equal' ? (100/people.length) : p.pct;
+      const amt = total * pct/100;
+      const row = document.createElement('div');
+      row.className = 'person-row';
+      row.style.animationDelay = (i*0.06)+'s';
+      row.innerHTML = `
+        <div class="avatar" style="background:${p.color}">${initials(p.name)}</div>
+        <div class="p-name">${p.name}</div>
+        ${splitMode==='custom' ? `<div class="p-slider"><input type="range" min="0" max="100" value="${p.pct}" data-idx="${i}"></div>` : ''}
+        <div class="p-amount">${SYM[currentCurrency]}${fmt(amt,currentCurrency)}</div>
+      `;
+      list.appendChild(row);
+    });
+    if(splitMode==='custom'){
+      list.querySelectorAll('input[type=range]').forEach(inp=>{
+        inp.addEventListener('input', (e)=>{
+          const idx = parseInt(e.target.dataset.idx);
+          let newVal = parseInt(e.target.value);
+          const others = people.map((p,i)=>i).filter(i=>i!==idx);
+          const remaining = 100 - newVal;
+          const othersTotal = others.reduce((s,i)=>s+people[i].pct,0) || 1;
+          people[idx].pct = newVal;
+          others.forEach(i=>{ people[i].pct = Math.max(0, remaining * (people[i].pct/othersTotal)); });
+          renderPeople();
+        });
+      });
+    }
+    document.getElementById('symOut').textContent = SYM[currentCurrency];
+    const amtOutEl = document.getElementById('amtOut');
+    animateNumber(amtOutEl, prevTotalDisplay, total, currentCurrency);
+    prevTotalDisplay = total;
+  }
+  document.getElementById('modeEqual').addEventListener('click', ()=>{
+    splitMode='equal';
+    document.getElementById('modeEqual').classList.add('active');
+    document.getElementById('modeCustom').classList.remove('active');
+    renderPeople();
+  });
+  document.getElementById('modeCustom').addEventListener('click', ()=>{
+    splitMode='custom';
+    document.getElementById('modeCustom').classList.add('active');
+    document.getElementById('modeEqual').classList.remove('active');
+    renderPeople();
+  });
+  renderPeople();
+
+  // ---------- ANALYTICS ----------
+  const categories = [
+    {name:'Food & Dining', pct:42, color:'#3D63F0'},
+    {name:'Stays', pct:31, color:'#DDA33E'},
+    {name:'Transport', pct:18, color:'#5B8AA6'},
+    {name:'Other', pct:9, color:'#C97B63'},
+  ];
+  const TRIP_TOTAL_INR = 34226;
+  let prevDonutTotal = 0;
+  function renderChart(){
+    const total = TRIP_TOTAL_INR * RATES[currentCurrency];
+    const svg = document.getElementById('pieChart');
+    const r = 68, cx=84, cy=84, circumference = 2*Math.PI*r;
+    let acc = 0;
+    svg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E9EDF7" stroke-width="22"/>` +
+      categories.map(c=>{
+        const len = (c.pct/100)*circumference;
+        const dashoffset = -(acc/100)*circumference;
+        acc += c.pct;
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c.color}" stroke-width="22"
+          stroke-dasharray="0 ${circumference}" data-target="${len} ${circumference}"
+          stroke-dashoffset="${dashoffset}" transform="rotate(-90 ${cx} ${cy})" style="transition:stroke-dasharray 1s cubic-bezier(.22,.9,.32,1);"/>`;
+      }).join('');
+    requestAnimationFrame(()=>{
+      svg.querySelectorAll('circle[data-target]').forEach(c=>{
+        c.setAttribute('stroke-dasharray', c.getAttribute('data-target'));
+      });
+    });
+    const legend = document.getElementById('legendList');
+    legend.innerHTML = categories.map(c=>{
+      const amt = total*c.pct/100;
+      return `<div class="legend-row">
+        <div class="swatch" style="background:${c.color}"></div>
+        <div class="legend-name">${c.name}</div>
+        <div class="legend-amt">${SYM[currentCurrency]}${fmt(amt,currentCurrency)}</div>
+        <div class="legend-pct">${c.pct}%</div>
+      </div>`;
+    }).join('');
+    const donutEl = document.getElementById('donutTotal');
+    animateNumber(donutEl, prevDonutTotal, total, currentCurrency, SYM[currentCurrency]);
+    prevDonutTotal = total;
+  }
+  renderChart();
+
+  // ---------- SETTLE ----------
+  function renderSettle(){
+    const total = BILL_INR * RATES[currentCurrency];
+    const container = document.getElementById('settleList');
+    container.innerHTML = '';
+    people.filter(p=>p.name!=='Parth').forEach((p,i)=>{
+      const pct = splitMode==='equal' ? (100/people.length) : p.pct;
+      const amt = total*pct/100;
+      const row = document.createElement('div');
+      row.className = 'settle-row';
+      row.style.animationDelay = (i*0.08)+'s';
+      row.innerHTML = `
+        <div class="avatar" style="background:${p.color}">${initials(p.name)}</div>
+        <div class="settle-info"><div class="who">${p.name}</div><div class="owes">Trattoria Bella · Rome</div></div>
+        <div class="settle-amt">${SYM[currentCurrency]}${fmt(amt,currentCurrency)}</div>
+        <button class="pay-btn">Settle</button>
+      `;
+      row.querySelector('.pay-btn').addEventListener('click', (e)=>{
+        e.target.textContent = 'Paid ✓';
+        e.target.classList.add('paid');
+      });
+      container.appendChild(row);
+    });
+  }
+  renderSettle();
+</script>
+
+
+</body></html>
